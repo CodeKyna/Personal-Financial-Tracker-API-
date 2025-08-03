@@ -1,0 +1,41 @@
+config:
+  target: "http://localhost:5000"
+  phases:
+    - duration: 60
+      arrivalRate: 5
+
+scenarios:
+  - name: "User Registration"
+    flow:
+      - post:
+          url: "/auth/register"
+          json:
+            username: "testuser"
+            email: "testuser@example.com"
+            password: "SecurePass123"
+            role: "user"
+          expect:
+            - statusCode: 201
+
+  - name: "User Login"
+    flow:
+      - post:
+          url: "/auth/login"
+          json:
+            email: "testuser@example.com"
+            password: "SecurePass123"
+          capture:
+            - json: "$.token"
+              as: "auth_token"
+          expect:
+            - statusCode: 200
+
+  - name: "Invalid Login Attempt"
+    flow:
+      - post:
+          url: "/auth/login"
+          json:
+            email: "nonexistent@example.com"
+            password: "WrongPass"
+          expect:
+            - statusCode: 400
